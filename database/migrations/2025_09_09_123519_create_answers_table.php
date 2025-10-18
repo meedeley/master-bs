@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('answers', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('pengajuan_user_id')->nullable()->constrained('pengajuans')->cascadeOnDelete();
             $table->foreignId('question_id')->constrained('questions')->onDelete('cascade');
             $table->text('answer_text');
             $table->integer('score_independent')->nullable();

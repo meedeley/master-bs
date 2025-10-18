@@ -19,43 +19,35 @@ class AnswerController extends Controller
     {
         $userId = Auth::id();
 
-        // Get questions grouped by cluster
         $questions = Questions::orderBy('cluster')
             ->orderBy('id')
             ->get()
             ->groupBy('cluster');
 
-        // Get user's answers
         $answers = Answers::where('user_id', $userId)
             ->get()
             ->keyBy('question_id');
 
-        // Check if user has submitted
         $hasSubmitted = Answers::where('user_id', $userId)
             ->where('status_user', 'submitted')
             ->exists();
 
-        // Get active period
         $activePeriod = Period::where('status', 'active')->first();
 
-        // Total questions count
         $totalQuestions = Questions::count();
 
-        // Completed count (submitted)
         $completedCount = Answers::where('user_id', $userId)
             ->where('status_user', 'submitted')
             ->whereNotNull('score_independent')
             ->distinct('question_id')
             ->count('question_id');
 
-        // In progress count (draft)
         $inProgressCount = Answers::where('user_id', $userId)
             ->where('status_user', 'draft')
             ->whereNotNull('score_independent')
             ->distinct('question_id')
             ->count('question_id');
 
-        // Progress percentage
         $progressPercentage = $totalQuestions > 0
             ? round((($completedCount + $inProgressCount) / $totalQuestions) * 100)
             : 0;
@@ -72,9 +64,7 @@ class AnswerController extends Controller
         ));
     }
 
-    /**
-     * Save draft answers (ajax)
-     */
+
     public function saveDraft(Request $request)
     {
         $data = $request->validate([
@@ -84,6 +74,12 @@ class AnswerController extends Controller
             'answers.*.answer_text' => 'nullable|string',
             'answers.*.url_link' => 'nullable|url'
         ]);
+
+        // Ambil pengajuan terakhir user
+        $pengajuan = Pengajuan::where('user_id', Auth::id())->latest()->first();
+        if (!$pengajuan) {
+            return response()->json(['message' => 'Pengajuan tidak ditemukan'], 404);
+        }
 
         foreach ($data['answers'] as $answer) {
             Answers::updateOrCreate(
@@ -97,20 +93,18 @@ class AnswerController extends Controller
                     'url_link' => $answer['url_link'] ?? null,
                     'status_user' => 'draft',
                     'is_draft' => 'true',
+                    'pengajuan_user_id' => $pengajuan->id,
                 ]
             );
         }
 
         return response()->json([
-                'success' => true,
-                'message' => 'Draft berhasil disimpan',
-                'data' => $data
-            ], 200);
+            'success' => true,
+            'message' => 'Draft berhasil disimpan',
+            'data' => $data
+        ], 200);
     }
 
-    /**
-     * Submit final answers
-     */
     public function submitFinal(Request $request)
     {
         $data = $request->validate([
@@ -135,6 +129,11 @@ class AnswerController extends Controller
             return response()->json(['message' => 'Please answer all questions before submitting.'], 422);
         }
 
+        $pengajuan = Pengajuan::where('user_id', Auth::id())->latest()->first();
+        if (!$pengajuan) {
+            return response()->json(['message' => 'Pengajuan tidak ditemukan'], 404);
+        }
+
         foreach ($data['answers'] as $answer) {
             Answers::updateOrCreate(
                 [
@@ -147,15 +146,15 @@ class AnswerController extends Controller
                     'url_link' => $answer['url_link'] ?? null,
                     'status_user' => 'submitted',
                     'is_draft' => 'false',
+                    'pengajuan_user_id' => $pengajuan->id,
                 ]
             );
         }
 
-         return response()->json([
-                'success' => true,
-                'message' => 'Penilaian Mandiri Berhasil Di Simpan',
-                'data' => $data
-            ], 200);
-        
+        return response()->json([
+            'success' => true,
+            'message' => 'Penilaian Mandiri Berhasil Disimpan',
+            'data' => $data
+        ], 200);
     }
 }

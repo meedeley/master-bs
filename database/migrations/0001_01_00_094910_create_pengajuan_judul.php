@@ -16,6 +16,7 @@ return new class extends Migration
             $table->integer('user_id')->nullable();
             $table->string('judul')->nullable();
             $table->string('is_valid')->nullable();
+            $table->enum('is_evaluations_supervisor', ['accepted', 'rejected'])->nullable();
             $table->text('description')->nullable();
             $table->timestamps();
         });

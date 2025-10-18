@@ -36,4 +36,9 @@ class Pengajuan extends Authenticatable
             'question_id'
         )->withTimestamps();
     }
+
+    public function answer()
+    {
+        return $this->hasMany(Answers::class, 'pengajuan_user_id', 'id');
+    }
 }

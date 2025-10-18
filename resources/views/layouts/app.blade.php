@@ -170,7 +170,7 @@
 
                         {{-- Assessment --}}
                         @if (auth()->user()->role === 'Supervisor')
-                            <a href="{{ route('assessments.index') }}"
+                            <a href="{{ route('supervisor.penilaian') }}"
                                 class="flex items-center p-3 rounded-lg mb-2 transition duration-300
                 {{ request()->routeIs('assessments.*') ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100' }}">
                                 <i class="fas fa-tasks mr-3"></i>

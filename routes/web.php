@@ -12,6 +12,7 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuanController;
 use App\Http\Controllers\Admin\PertanyaanController;
+use App\Http\Controllers\Supervisor\PenilaianController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -42,10 +43,13 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware(['role:Super Admin,Admin,Supervisor'])->group(function () {
-        Route::resource('assessments', AssessmentController::class);
-        Route::put('/assessments/{assessment}/score', [AssessmentController::class, 'updateScore'])
-            ->name('assessments.updateScore');
-        Route::put('/assessments/user/{user}/status', [AssessmentController::class, 'updateStatus'])->name('assessments.updateStatus');
+
+        Route::get('/supervisor/penilaian', [PenilaianController::class, 'index'])->name('supervisor.penilaian');
+        Route::get('/supervisor/penilaian/{id}', [PenilaianController::class, 'show'])->name('supervisor.detail');
+        Route::put('/supervisor/penilaian/{id}', [PenilaianController::class, 'updateStatus'])->name('supervisor.update');
+        Route::put('/supervisor/penilaian/nilai/{id}', [PenilaianController::class, 'updateScore'])->name('supervisor.update-skor');
+        Route::delete('/supervisor/penilaian/delete/{id}', [PenilaianController::class, 'destroy'])->name('supervisor.destroy');
+
         Route::get('/admin/pengajuan', [AdminPengajuanController::class, 'index'])->name('pengajuanadmin');
         Route::post('/set-validation', [AdminPengajuanController::class, 'validate'])->name('savevalidasiadmin');
 
